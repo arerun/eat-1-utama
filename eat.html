@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halal Lunch Roulette 🍔 - 1 Utama</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #2f3542;
+            --accent: #ffa502;
+            --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 95%;
+            max-width: 500px;
+        }
+
+        h1 { 
+            color: var(--secondary); 
+            margin-bottom: 0.3rem;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            color: #747d8c; 
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .location {
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Wheel Container */
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 1.5rem;
+        }
+
+        /* The Wheel */
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 0 0 8px #2f3542,
+                0 0 0 12px #ffa502,
+                0 0 30px rgba(0,0,0,0.3);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            left: 50%;
+            top: 0;
+            transform-origin: 0% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .wheel-segment span {
+            position: absolute;
+            font-size: 0.65rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            transform: rotate(90deg) translateY(-85px);
+            width: 120px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Pointer */
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #ff4757;
+            z-index: 10;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .pointer::after {
+            content: '';
+            position: absolute;
+            top: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #ff4757;
+            border-radius: 50%;
+        }
+
+        /* Center Circle */
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #ffa502, #ff6348);
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Result Display */
+        #result-container {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            border: 3px dashed var(--accent);
+            border-radius: 15px;
+            background: linear-gradient(135deg, #fff9e6 0%, #fff5d6 100%);
+            padding: 1rem;
+        }
+
+        #restaurant-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 71, 87, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(255, 71, 87, 0.5);
+        }
+
+        .btn:active:not(:disabled) { 
+            transform: translateY(0); 
+        }
+
+        .btn:disabled {
+            background: linear-gradient(145deg, #a0a0a0, #808080);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .winner {
+            animation: winner-pulse 0.5s ease-in-out 3;
+        }
+
+        @keyframes winner-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                opacity: 1;
+                transform: translateY(-100px) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎰 Halal Lunch Roulette</h1>
+    <p class="subtitle">Can't decide? Let the wheel choose!</p>
+    <p class="location">📍 1 Utama Shopping Centre</p>
+    
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel"></div>
+        <div class="center-circle">🍽️</div>
+    </div>
+
+    <div id="result-container">
+        <div id="restaurant-name">Spin the wheel! 🎯</div>
+    </div>
+
+    <button class="btn" id="spinBtn" onclick="spinWheel()">🎲 SPIN THE WHEEL!</button>
+</div>
+
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+    // Halal restaurants at 1 Utama Mall
+    const restaurants = [
+        "Nando's 🍗",
+        "The Chicken Rice Shop �",
+        "Sushi King 🍣",
+        "Pizza Hut 🍕",
+        "KFC 🍗",
+        "McDonald's 🍔",
+        "Kenny Rogers Roasters �",
+        "Madam Kwan's 🍛",
+        "PappaRich 🥡",
+        "Secret Recipe 🍰",
+        "Absolute Thai 🍜",
+        "Boat Noodle 🍲",
+        "Nasi Kandar Pelita 🍛",
+        "Ayam Penyet AP 🍗",
+        "MyeongDong Topokki �",
+        "Sakae Sushi 🍱"
+    ];
+
+    // Color palette for wheel segments
+    const colors = [
+        '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4',
+        '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F',
+        '#BB8FCE', '#85C1E9', '#F8B500', '#00CED1',
+        '#FF7F50', '#9370DB', '#20B2AA', '#FFB6C1'
+    ];
+
+    let isSpinning = false;
+    let currentRotation = 0;
+
+    // Create wheel segments
+    function createWheel() {
+        const wheel = document.getElementById('wheel');
+        const segmentAngle = 360 / restaurants.length;
+
+        restaurants.forEach((restaurant, index) => {
+            const segment = document.createElement('div');
+            segment.className = 'wheel-segment';
+            segment.style.background = colors[index % colors.length];
+            segment.style.transform = `rotate(${index * segmentAngle - 90 + segmentAngle/2}deg) skewY(${-(90 - segmentAngle)}deg)`;
+            
+            const text = document.createElement('span');
+            text.textContent = restaurant;
+            text.style.transform = `skewY(${90 - segmentAngle}deg) rotate(${segmentAngle/2}deg)`;
+            
+            segment.appendChild(text);
+            wheel.appendChild(segment);
+        });
+    }
+
+    function spinWheel() {
+        if (isSpinning) return;
+        
+        isSpinning = true;
+        const btn = document.getElementById('spinBtn');
+        const wheel = document.getElementById('wheel');
+        const display = document.getElementById('restaurant-name');
+        
+        btn.disabled = true;
+        btn.innerText = "🎰 SPINNING...";
+        display.classList.remove('winner');
+        display.innerText = "🎯 Choosing...";
+
+        // Calculate spin
+        const extraSpins = 5; // Number of full rotations
+        const segmentAngle = 360 / restaurants.length;
+        const randomIndex = Math.floor(Math.random() * restaurants.length);
+        
+        // Calculate the angle to land on the selected restaurant
+        // The pointer is at the top (0 degrees), so we need to position the segment there
+        const targetAngle = 360 - (randomIndex * segmentAngle) - (segmentAngle / 2);
+        const totalRotation = currentRotation + (extraSpins * 360) + targetAngle + (Math.random() * segmentAngle * 0.5);
+        
+        currentRotation = totalRotation;
+        wheel.style.transform = `rotate(${totalRotation}deg)`;
+
+        // Show result after spin completes
+        setTimeout(() => {
+            const winner = restaurants[randomIndex];
+            display.innerText = `🎉 ${winner}`;
+            display.classList.add('winner');
+            
+            btn.disabled = false;
+            btn.innerText = "🎲 SPIN AGAIN!";
+            isSpinning = false;
+            
+            // Trigger confetti
+            createConfetti();
+        }, 4000);
+    }
+
+    function createConfetti() {
+        const container = document.getElementById('confetti-container');
+        const colors = ['#ff4757', '#ffa502', '#2ed573', '#1e90ff', '#ff6b81', '#7bed9f'];
+        
+        for (let i = 0; i < 50; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.width = (Math.random() * 10 + 5) + 'px';
+            confetti.style.height = (Math.random() * 10 + 5) + 'px';
+            confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+            confetti.style.animation = `confetti-fall ${Math.random() * 2 + 2}s linear forwards`;
+            confetti.style.animationDelay = Math.random() * 0.5 + 's';
+            
+            container.appendChild(confetti);
+            
+            // Remove confetti after animation
+            setTimeout(() => confetti.remove(), 4000);
+        }
+    }
+
+    // Initialize wheel on page load
+    createWheel();
+</script>
+
+</body>
+</html>
